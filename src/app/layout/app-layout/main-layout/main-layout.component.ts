@@ -12,6 +12,9 @@ import { TicketHubService } from '@app/core/service/ticket-service/ticket-hub.se
 
 export const ZOOM_ANNOUNCEMENT_KEY = 'zoomAnnouncementShown';
 
+// Aviso "Actualiza tu teléfono y correo electrónico" al iniciar sesión. Poner en true para volver a mostrarlo.
+const SHOW_CONTACT_UPDATE_ALERT: boolean = false;
+
 @Component({
     selector: 'app-main-layout',
     templateUrl: './main-layout.component.html',
@@ -45,13 +48,17 @@ export class MainLayoutComponent implements OnInit {
       this.showMembershipManager();
     } else if (this.shouldShowZoomAnnouncement()) {
       this.showZoomAnnouncement().then(() => {
-        if (this.user.message_alert == 0) {
+        if (this.shouldShowContactAlert()) {
           this.showAlert();
         }
       });
-    } else if (this.user.message_alert == 0) {
+    } else if (this.shouldShowContactAlert()) {
       this.showAlert();
     }
+  }
+
+  private shouldShowContactAlert(): boolean {
+    return SHOW_CONTACT_UPDATE_ALERT && this.user.message_alert == 0;
   }
 
   private shouldShowZoomAnnouncement(): boolean {
