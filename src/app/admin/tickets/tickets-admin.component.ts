@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {takeUntil} from "rxjs/operators";
 import {Subject} from "rxjs";
 import {Router} from "@angular/router";
@@ -22,6 +23,7 @@ import {CreateAdminModalComponent} from "@app/admin/tickets/create-admin-modal/c
 export class TicketsAdminComponent implements OnInit {
   tickets: Ticket[] = [];
   private unsubscribe$ = new Subject<void>();
+  private readonly destroyRef = inject(DestroyRef);
   categories: TicketCategories[] = [];
   selectedTicket: any = {};
   selectedTickets: Ticket[] = [];
@@ -42,7 +44,7 @@ export class TicketsAdminComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    this.ticketHubService.connectionEstablished.subscribe(connected => {
+    this.ticketHubService.connectionEstablished.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(connected => {
       if (connected) {
         this.loadTicketCategories();
         this.getAllTickets();
