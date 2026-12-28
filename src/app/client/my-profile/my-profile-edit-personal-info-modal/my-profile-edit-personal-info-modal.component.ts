@@ -1,4 +1,4 @@
-import { UserService } from '@app/core/service/user-service/user.service';
+import { AffiliateService } from '@app/core/service/affiliate-service/affiliate.service';
 import { ChangeDetectorRef, Component, ViewChild, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import {
@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { User } from '@app/core/models/user-model/user.model';
+import { UserAffiliate } from '@app/core/models/user-affiliate-model/user.affiliate.model';
 
 @Component({
     selector: 'app-my-profile-edit-personal-info-modal',
@@ -19,7 +19,6 @@ import { User } from '@app/core/models/user-model/user.model';
 export class MyProfileEditPersonalInfoModalComponent implements OnInit {
   editPersonalInfoForm: FormGroup;
   submitted = false;
-  public user: User = new User();
   @Input() personalInfo: any = [];
   @ViewChild('editPersonalInfoModal') editPersonalInfoModal: NgbModal;
 
@@ -27,7 +26,7 @@ export class MyProfileEditPersonalInfoModalComponent implements OnInit {
     private modalService: NgbModal,
     private formBuilder: FormBuilder,
     private toastr: ToastrService,
-    private userService: UserService,
+    private affiliateService: AffiliateService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -45,10 +44,7 @@ export class MyProfileEditPersonalInfoModalComponent implements OnInit {
     });
   }
 
-  // OJO: quien abre este modal (client/my-profile) pasa un UserAffiliate, no un
-  // User, y onSaveEditInfoValues acaba llamando a userService.updateUser. El
-  // desajuste de modelos es previo; aqui solo se deja de mentir sobre el tipo.
-  openEditPersonalInfoModal(content, user: any) {
+  openEditPersonalInfoModal(content, user: UserAffiliate) {
     this.modalService.open(content, {
       ariaLabelledBy: 'modal-basic-title',
       size: 'lg',
@@ -71,7 +67,7 @@ export class MyProfileEditPersonalInfoModalComponent implements OnInit {
     this.modalService.dismissAll();
   }
 
-  onSetValuesPersonalInfo(user: User) {
+  onSetValuesPersonalInfo(user: UserAffiliate) {
     this.editPersonalInfoForm.setValue({
       user_name: user.name,
       last_name: user.last_name,
@@ -86,15 +82,17 @@ export class MyProfileEditPersonalInfoModalComponent implements OnInit {
     if (this.editPersonalInfoForm.invalid) {
       return;
     }
-    this.user = this.personalInfo;
+    const { user_name, last_name, email, phone, address } =
+      this.editPersonalInfoForm.value;
+    const changes = { name: user_name, last_name, email, phone, address };
 
-    this.user.name = this.editPersonalInfoForm.value.user_name;
-    this.user.last_name = this.editPersonalInfoForm.value.last_name;
-    this.user.email = this.editPersonalInfoForm.value.email;
-    this.user.phone = this.editPersonalInfoForm.value.phone;
-    this.user.address = this.editPersonalInfoForm.value.address;
-    this.userService.updateUser(this.user).subscribe((response) => {
-      if (response.success) {
+    // Only what the form edits: the service leaves every other field as it is.
+    this.affiliateService.updateAffiliate({
+      id: this.personalInfo.id,
+      ...changes,
+    } as UserAffiliate).subscribe(affiliate => {
+      if (affiliate) {
+        Object.assign(this.personalInfo, changes);
         this.showSuccess('The user was update successfully!');
         this.closeModals();
       }

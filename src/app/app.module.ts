@@ -18,7 +18,7 @@ import {
 import { TranslatePipe, provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { LoadingBarRouterModule } from '@ngx-loading-bar/router';
-import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptors, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ClipboardModule } from 'ngx-clipboard';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { firebaseConfig } from '@environments/environment';
@@ -41,6 +41,7 @@ import { TermsConditionsModalComponent } from './layout/terms-conditions-modal/t
 import { ImageProfileModalComponent } from './shared/components/image-profile-modal/image-profile-modal.component';
 import { BrandingService } from './core/service/branding-service/branding.service';
 import { RuntimeTenantInterceptor } from './core/interceptor/runtime-tenant.interceptor';
+import { sessionInterceptor } from './core/interceptor/session.interceptor';
 
 
 const DEFAULT_PERFECT_SCROLLBAR_CONFIG: PerfectScrollbarConfigInterface = {
@@ -105,6 +106,6 @@ export function initializeBranding(brandingService: BrandingService): () => Prom
             provide: PERFECT_SCROLLBAR_CONFIG,
             useValue: DEFAULT_PERFECT_SCROLLBAR_CONFIG,
         },
-        provideHttpClient(withXhr(), withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptors([sessionInterceptor]), withInterceptorsFromDi()),
     ] })
 export class AppModule { }
