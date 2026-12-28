@@ -67,7 +67,6 @@ export class SigninComponent implements OnInit {
 
     this.authService.fetchIpAddress().subscribe((ip) => {
       signin.ipAddress = ip;
-      console.log(signin);
 
       if (signin.userName === '' || signin.password === '') {
         return;

@@ -192,6 +192,30 @@
                             </div>
                           }
                         </div>
+                        @if (isEmailChanged) {
+                          <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 mb-2">
+                            <label for="current_password"
+                              >{{ 'ADMIN-EDIT-PASSWORD-MODAL.LBL-CURRENT-PASSWORD.TEXT' | translate
+                              }}<span class="text-danger">*</span></label
+                            >
+                            <input
+                              type="password"
+                              class="form-control"
+                              id="current_password"
+                              autocomplete="current-password"
+                              formControlName="current_password"
+                              [ngClass]="{
+                                'is-invalid':
+                                  submitted && !edit_personal_info_controls.current_password.value
+                              }"
+                            />
+                            @if (submitted && !edit_personal_info_controls.current_password.value) {
+                              <div class="invalid-feedback">
+                                {{ 'ADMIN-EDIT-PASSWORD-MODAL.MSJ-ERROR-CURRENT-PASSWORD.TEXT' | translate }}
+                              </div>
+                            }
+                          </div>
+                        }
                       </div>
                     </div>
                     <div class="modal-footer">
