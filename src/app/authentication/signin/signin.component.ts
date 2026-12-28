@@ -74,18 +74,27 @@ export class SigninComponent implements OnInit {
       this.loading = true;
       this.cdr.markForCheck();
 
-      this.authService.loginUser(signin).subscribe((response: Response) => {
-        if (response.success) {
-          if (response.data.is_affiliate) {
-            this.router.navigate(['/app/home']);
+      this.authService.loginUser(signin).subscribe({
+        next: (response: Response) => {
+          if (response.success) {
+            if (response.data.is_affiliate) {
+              this.router.navigate(['/app/home']);
+            } else {
+              this.router.navigate(['admin/home-admin']);
+            }
           } else {
-            this.router.navigate(['admin/home-admin']);
+            this.showError(response.message);
           }
-        } else {
-          this.showError(response.message);
-        }
-        this.loading = false;
-        this.cdr.markForCheck();
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.showError(
+            'No fue posible iniciar sesión. Espera unos segundos y vuelve a intentarlo.',
+          );
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
       });
     });
   }

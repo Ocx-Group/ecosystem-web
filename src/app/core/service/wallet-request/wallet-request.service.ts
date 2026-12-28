@@ -94,7 +94,7 @@ export class WalletRequestService {
 
   administrativePayment(model: WalletRequestRequest[]) {
     return this.http
-      .post<Response>(this.urlApi.concat('/walletRequest/administrativePaymentAsync'), model, httpOptions)
+      .post<Response>(this.urlApi.concat('/walletRequest/administrativePaymentAsync'), model.map(row => row.id), httpOptions)
       .pipe(
         map((response) => {
 
