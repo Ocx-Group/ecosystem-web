@@ -4,6 +4,7 @@ import { PlatformLocation } from '@angular/common';
 
 import { SessionService } from './core/service/session-service/session.service';
 import { BrandingService } from './core/service/branding-service/branding.service';
+import { LanguageService } from './core/service/language-service/language.service';
 
 @Component({
     selector: 'app-root',
@@ -20,6 +21,9 @@ export class AppComponent implements OnInit {
     private sessionService: SessionService,
     private readonly brandingService: BrandingService,
     private renderer: Renderer2,
+    // Su constructor activa el idioma. Se inyecta aqui porque las pantallas sin
+    // header, como el login, tambien necesitan traducciones.
+    private readonly languageService: LanguageService,
     @Inject(DOCUMENT) private document: Document,) {
     this._router.events.subscribe((routerEvent: Event) => {
       if (routerEvent instanceof NavigationStart) {
